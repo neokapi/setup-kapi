@@ -42,7 +42,7 @@ needs credentials:
 steps:
   - uses: neokapi/setup-kapi@v1
     with:
-      auth-token: ${{ secrets.BOWRAIN_AUTH_TOKEN }}
+      auth-token: ${{ secrets.KAPI_SERVER_TOKEN }}
       server: https://your.bowrain.server
 
   - run: kapi up
@@ -57,8 +57,8 @@ steps:
 | `version` | Kapi CLI version (e.g. `1.1.0`), or `latest` for the newest stable CLI release | `latest` | No |
 | `token` | GitHub token for release downloads and API rate limits | `${{ github.token }}` | No |
 | `plugins` | Newline- or comma-separated plugin refs to install, as the registry names them (`bowrain`, `okapi-bridge`; a `kapi-` prefix is stripped). Pass `''` to install nothing. No Bowrain plugin build is listed for Windows before the next kapi release, so a Windows job sets `plugins: ""` until then | `bowrain` | No |
-| `auth-token` | Bowrain server JWT, exported as `BOWRAIN_AUTH_TOKEN` | — | No |
-| `server` | Bowrain server URL, exported as `BOWRAIN_SERVER_URL` | — | No |
+| `auth-token` | Server auth token, exported as `KAPI_SERVER_TOKEN` (and as `BOWRAIN_AUTH_TOKEN` for kapi releases that read the old name) | — | No |
+| `server` | Server URL, exported as `KAPI_SERVER_URL` (and as `BOWRAIN_SERVER_URL` for kapi releases that read the old name) | — | No |
 | `parse-cache` | Keep kapi's parse cache between runs, so a later run replays files it already parsed; see [Project parse cache](#project-parse-cache). Runs only when a `kapi.yaml` recipe (or legacy `*.kapi`) is present. Set `false` to turn it off | `true` | No |
 | `cache-tm` | Deprecated name of `parse-cache`. When set, it decides in place of `parse-cache`, and the action prints a warning | `''` | No |
 | `save-cache` | When to save the binary, plugin and parse caches at the end of the job. `true`: every run. `default-branch`: a push or `workflow_dispatch` whose ref is the repository's default branch, and every `schedule` run (GitHub runs schedules on the default branch only); every other run, pull requests included, only restores. `false`: never (restore only). The `saves-cache` output says what the run decided | `true` | No |
@@ -101,7 +101,7 @@ is paid once for each kapi version and plugin release.
 2. **Cache check**: restores a cached binary keyed on `kapi-{version}-{os}-{arch}`.
 3. **Download + verify** (on cache miss): downloads the archive and `checksums.txt` from the GitHub release, verifies the SHA-256 checksum, and extracts the binary.
 4. **Add to PATH**: makes `kapi` available to all subsequent steps.
-5. **Configure auth** (optional): exports `BOWRAIN_AUTH_TOKEN`/`BOWRAIN_SERVER_URL` when `auth-token` is set.
+5. **Configure auth** (optional): exports `KAPI_SERVER_TOKEN`/`KAPI_SERVER_URL` when `auth-token` is set, and the same values as `BOWRAIN_AUTH_TOKEN`/`BOWRAIN_SERVER_URL` for kapi releases that read the old names.
 6. **Install plugins**: installs each ref in `plugins` (default: `bowrain`) via `kapi plugins install`, cached as described below. Refs use the registry names; a `kapi-` binary prefix is stripped (`kapi-bowrain` → `bowrain`).
 7. **Restore the project parse cache** (when a `kapi.yaml` recipe, or legacy `*.kapi`, is present): restores kapi's parse cache from the job cache, and saves it again at job end under a key unique to the job and run attempt. See [Project parse cache](#project-parse-cache). Disable with `parse-cache: false`.
 

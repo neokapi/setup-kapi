@@ -23,11 +23,11 @@ inputs:
     required: false
     default: "bowrain"
   auth-token:
-    description: "Bowrain server JWT auth token (exported as BOWRAIN_AUTH_TOKEN)"
+    description: "Server auth token (exported as KAPI_SERVER_TOKEN, and as BOWRAIN_AUTH_TOKEN for kapi releases that read the old name)"
     required: false
     default: ""
   server:
-    description: "Bowrain server URL (exported as BOWRAIN_SERVER_URL)"
+    description: "Server URL (exported as KAPI_SERVER_URL, and as BOWRAIN_SERVER_URL for kapi releases that read the old name)"
     required: false
     default: ""
   parse-cache:
@@ -178,7 +178,7 @@ runs:
       shell: bash
       run: kapi version
 
-    # 7. Configure bowrain server auth (optional)
+    # 7. Configure server auth (optional)
     - name: Configure auth
       if: inputs.auth-token != ''
       shell: bash
@@ -198,8 +198,13 @@ runs:
           delim="SETUP_KAPI_EOF_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
           printf '%s<<%s\n%s\n%s\n' "$1" "${delim}" "$2" "${delim}" >> "$GITHUB_ENV"
         }
+        # kapi reads KAPI_SERVER_TOKEN and KAPI_SERVER_URL. Releases before
+        # the server contract was renamed read the BOWRAIN_ names, and a
+        # workflow can pin one, so both pairs are exported.
+        put_env KAPI_SERVER_TOKEN "${INPUT_AUTH_TOKEN}"
         put_env BOWRAIN_AUTH_TOKEN "${INPUT_AUTH_TOKEN}"
         if [ -n "${INPUT_SERVER}" ]; then
+          put_env KAPI_SERVER_URL "${INPUT_SERVER}"
           put_env BOWRAIN_SERVER_URL "${INPUT_SERVER}"
         fi
         echo "Auth configured for kapi"
