@@ -598,9 +598,11 @@ jobs:
         shell: bash
         run: |
           want="$(printf 'dummy-token-a\nSETUP_KAPI_INJECTED=1')"
+          test "${KAPI_SERVER_TOKEN}" = "${want}"
+          test "${KAPI_SERVER_URL}" = "https://bowrain.invalid"
           test "${BOWRAIN_AUTH_TOKEN}" = "${want}"
           test "${BOWRAIN_SERVER_URL}" = "https://bowrain.invalid"
           test -z "${SETUP_KAPI_INJECTED+set}"
           if env | grep -q '^SETUP_KAPI_EOF'; then exit 1; fi
-          echo "BOWRAIN_AUTH_TOKEN and BOWRAIN_SERVER_URL arrived intact; no other variable was set."
+          echo "The token and server variables arrived intact; no other variable was set."
 

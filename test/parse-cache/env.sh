@@ -92,7 +92,7 @@ env INPUT_AUTH_TOKEN="tok
 BASH_ENV=/tmp/evil" INPUT_SERVER="https://example.invalid" GITHUB_ENV="${work}/auth.env" \
   bash -e "${work}/auth.sh" > /dev/null
 names="$(awk 'd != "" { if ($0 == d) d = ""; next } /<</ { i = index($0, "<<"); print substr($0, 1, i - 1); d = substr($0, i + 2); next } /=/ { print substr($0, 1, index($0, "=") - 1) }' "${work}/auth.env" | tr '\n' ' ')"
-if [ "${names}" = "BOWRAIN_AUTH_TOKEN BOWRAIN_SERVER_URL " ]; then
+if [ "${names}" = "KAPI_SERVER_TOKEN BOWRAIN_AUTH_TOKEN KAPI_SERVER_URL BOWRAIN_SERVER_URL " ]; then
   echo "ok   auth: a line break in the token sets no other variable"
 else
   fail auth "variables set: ${names}"
