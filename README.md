@@ -69,7 +69,7 @@ steps:
 | Output | Description |
 |--------|-------------|
 | `version` | Installed version (e.g. `1.0.0`) |
-| `cache-hit` | Whether the plugin cache was hit |
+| `cache-hit` | Whether the plugin cache was hit (`true` or `false`) |
 
 ### With the Okapi bridge (Java plugin)
 

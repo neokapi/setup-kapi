@@ -68,8 +68,9 @@ outputs:
     description: "Whether this run saves the caches ('true' or 'false'), as save-cache decided"
     value: ${{ steps.save.outputs.save }}
   cache-hit:
-    description: "Whether the plugin cache was hit"
-    value: ${{ steps.plugin-cache.outputs.cache-hit || steps.plugin-cache-restore.outputs.cache-hit }}
+    description: "Whether the plugin cache was hit ('true' or 'false')"
+    # actions/cache leaves its output empty when no entry matches at all.
+    value: ${{ steps.plugin-cache.outputs.cache-hit || steps.plugin-cache-restore.outputs.cache-hit || 'false' }}
 
 runs:
   using: "composite"
