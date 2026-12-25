@@ -35,11 +35,10 @@ inputs:
       Keep kapi's parse cache between CI runs, so a later run replays the files
       it already parsed instead of parsing them again. A restored entry never
       changes a result: kapi parses a file again when its content, the parse
-      configuration, the recipe or the kapi build differs. Only the parse cache
+      configuration, kapi.yaml or the kapi build differs. Only the parse cache
       is carried, never the project store or the project's context; a job that
       needs the context runs `kapi context pull`. Runs only when a kapi.yaml
-      recipe (or legacy *.kapi) is present in project-dir. Set 'false' to turn
-      it off.
+      (or legacy *.kapi) is present in project-dir. Set 'false' to turn it off.
     required: false
     default: "true"
   cache-tm:
@@ -69,8 +68,9 @@ outputs:
     description: "Whether this run saves the caches ('true' or 'false'), as save-cache decided"
     value: ${{ steps.save.outputs.save }}
   cache-hit:
-    description: "Whether the plugin cache was hit"
-    value: ${{ steps.plugin-cache.outputs.cache-hit || steps.plugin-cache-restore.outputs.cache-hit }}
+    description: "Whether the plugin cache was hit ('true' or 'false')"
+    # actions/cache leaves its output empty when no entry matches at all.
+    value: ${{ steps.plugin-cache.outputs.cache-hit || steps.plugin-cache-restore.outputs.cache-hit || 'false' }}
 
 runs:
   using: "composite"
@@ -305,8 +305,8 @@ runs:
           echo "enabled=true" >> "$GITHUB_OUTPUT"
         fi
 
-    # 12. Detect a kapi project: a committed kapi.yaml recipe (or legacy *.kapi).
-    #     The parse cache is carried only for a project. The recipe is the
+    # 12. Detect a kapi project: a committed kapi.yaml (or legacy *.kapi).
+    #     The parse cache is carried only for a project. kapi.yaml is the
     #     signal because kapi's state is never committed, so a fresh checkout
     #     holds none.
     - name: Detect kapi project
@@ -319,7 +319,7 @@ runs:
         if ls "${PROJECT_DIR}"/kapi.yaml >/dev/null 2>&1 || ls "${PROJECT_DIR}"/*.kapi >/dev/null 2>&1; then
           echo "found=true" >> "$GITHUB_OUTPUT"
         else
-          echo "found=false (no kapi.yaml recipe (or legacy *.kapi) in ${PROJECT_DIR}); skipping the parse cache" >&2
+          echo "found=false (no kapi.yaml (or legacy *.kapi) in ${PROJECT_DIR}); skipping the parse cache" >&2
           echo "found=false" >> "$GITHUB_OUTPUT"
         fi
 
@@ -383,7 +383,7 @@ runs:
     #     actions/cache's post step, and the restore takes the newest cache for
     #     the same kapi version, preferring the same ref. The key hashes no
     #     source file: kapi keys each entry by the file's path and content
-    #     hash, the parse configuration, the recipe and the kapi build, and
+    #     hash, the parse configuration, kapi.yaml and the kapi build, and
     #     parses again on any mismatch, so an older cache is still useful after
     #     a source edit, and a restored entry is either valid for the checkout
     #     or ignored.
